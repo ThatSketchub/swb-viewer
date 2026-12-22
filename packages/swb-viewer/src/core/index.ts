@@ -10,6 +10,29 @@ export { SwbError, type SwbErrorCode } from "./errors";
 export { resolveLink, type DownloadOptions } from "./archive/load";
 export { isContainerType, viewClassName, ViewType } from "./tables/view-types";
 
+// Blocks
+export { createAppearance } from "./blocks/appearance";
+export {
+  HEADER_ID,
+  layoutScript,
+  type BlockAppearance,
+  type LayoutContext,
+  type PlacedBlock,
+  type PlacedField,
+  type PlacedText,
+  type ScriptHeader,
+  type ScriptLayout,
+} from "./blocks/layout";
+export {
+  HIGHLIGHT_WIDTH,
+  SHADOW_WIDTH,
+  shapePaths,
+  type BlockShape,
+  type ShapePaths,
+} from "./blocks/shapes";
+export { listScripts, scriptHeader, type ScriptGroup, type ScriptInfo } from "./logic/scripts";
+export { menuLabel, type ColorTheme } from "./tables/blocks";
+
 // Text
 export {
   canSpread,
