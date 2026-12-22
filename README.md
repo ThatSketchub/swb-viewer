@@ -4,6 +4,8 @@ swb-viewer opens a project file of
 [Sketchware Pro](https://github.com/Sketchware-Pro/Sketchware-Pro) in the browser. Sketchware Pro is
 an Android app for making apps out of blocks, and it saves a project as a `.swb` file.
 
+The website is at <https://thatsketchub.github.io/swb-viewer/>.
+
 ![The blocks of a script, with the Java code beside them](docs/blocks.png)
 
 ![A screen of an app, with the list of its views and the settings of one of them](docs/design.png)
@@ -23,7 +25,8 @@ website is made with. You can use the package in a page of your own.
 
 ## Open a project with a link
 
-Add the link of a project to the address of the website:
+Add the link of a project to the address of the website. This opens the sample project, for example:
+<https://thatsketchub.github.io/swb-viewer/?url=samples/notes.swb>
 
 | In the address                             | What it does                                                                                                                                             |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
