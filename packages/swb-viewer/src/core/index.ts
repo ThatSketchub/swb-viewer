@@ -10,6 +10,20 @@ export { SwbError, type SwbErrorCode } from "./errors";
 export { resolveLink, type DownloadOptions } from "./archive/load";
 export { isContainerType, viewClassName, ViewType } from "./tables/view-types";
 
+// Code
+export {
+  activityToJava,
+  generateCode,
+  layoutToXml,
+  manifestToXml,
+  projectToMarkdown,
+  scriptToJava,
+  type CodeLanguage,
+  type CodeSpan,
+  type GeneratedFile,
+  type GeneratedText,
+} from "./codegen";
+
 // Blocks
 export { createAppearance } from "./blocks/appearance";
 export {
