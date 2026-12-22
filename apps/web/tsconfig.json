@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "swb-viewer": ["../../packages/swb-viewer/src/index.ts"],
+      "swb-viewer/core": ["../../packages/swb-viewer/src/core/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

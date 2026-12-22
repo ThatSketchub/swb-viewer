@@ -1,0 +1,407 @@
+:root {
+  --paper: #f6f9ff;
+  --ink: #141c23;
+  --soft: #4a5a69;
+  --accent: #006493;
+
+  color: var(--ink);
+  color-scheme: light;
+  background: var(--paper);
+  font-family: "Rubik Variable", system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:root[data-theme="dark"] {
+  --paper: #111a22;
+  --ink: #dde5ee;
+  --soft: #a4b3c1;
+  --accent: #8dcdff;
+
+  color-scheme: dark;
+}
+
+/* A dark device starts with a dark page. Everything else waits for the program. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    background: #111a22;
+  }
+}
+
+/* On a phone, pulling the page down would load it again, and a chosen file would be gone. */
+:root,
+body {
+  overscroll-behavior: contain;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+}
+
+.viewer-page {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* The page is exactly as high as the window, also on a phone held sideways. */
+.viewer-page .swb-viewer {
+  min-height: 0;
+}
+
+.theme-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.close-button {
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .close-button:hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+}
+
+.viewer-page .theme-button {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+}
+
+@media (pointer: coarse) {
+  .viewer-page .theme-button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.drop-hint {
+  position: absolute;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgb(8 13 18 / 0.7);
+  font-size: 1.25rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.refusal {
+  position: absolute;
+  z-index: 40;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: calc(16px + env(safe-area-inset-left));
+  width: fit-content;
+  max-width: min(480px, 100% - 32px);
+  margin: 0 auto;
+  border-radius: 6px;
+  padding: 14px 16px 6px;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.refusal p {
+  margin: 0;
+}
+
+.refusal button {
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.refusal button:focus-visible {
+  outline-color: currentColor;
+}
+
+.embedded-message {
+  display: grid;
+  place-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  text-align: center;
+}
+
+.embedded-message p {
+  max-width: 48ch;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.embedded-message a {
+  display: inline-block;
+  padding: 10px 0;
+}
+
+.start-page {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.start-head,
+.start-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px clamp(16px, 5vw, 48px);
+}
+
+.start-head a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.start-foot {
+  flex-wrap: wrap;
+  padding-block: 20px;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.start-foot p {
+  margin: 0;
+}
+
+.start-links {
+  display: flex;
+  gap: 20px;
+}
+
+.start {
+  width: 100%;
+  max-width: 712px;
+  margin: 0 auto;
+  padding: clamp(20px, 6vh, 72px) clamp(16px, 5vw, 48px) 32px;
+}
+
+.start h1 {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(1.875rem, 6.2vw, 2.875rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* The focus only comes here for a screen reader. There is nothing to press. */
+.start h1:focus {
+  outline: none;
+}
+
+.start-text {
+  max-width: 48ch;
+  margin: 14px 0 28px;
+  color: var(--soft);
+  font-size: 1.0625rem;
+}
+
+.start-help {
+  margin-top: 36px;
+}
+
+.start-help h2,
+.start-message h2 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.start-help p {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.start-message {
+  margin-bottom: 24px;
+  border-left: 4px solid var(--accent);
+  padding: 4px 0 4px 14px;
+}
+
+.start-message[data-kind="failure"] {
+  border-color: #c0392b;
+}
+
+.start-message p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.start-message a {
+  display: inline-block;
+  padding: 8px 0;
+}
+
+.start-drop {
+  display: none;
+  margin: 16px 0 0;
+  color: var(--soft);
+}
+
+/* Only a computer has files that can be dragged onto the page. */
+@media (hover: hover) and (pointer: fine) {
+  .start-drop {
+    display: block;
+  }
+}
+
+/* The script. A block is as wide as what is in it, and reaches a little into the one below. */
+.start-script {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  isolation: isolate;
+}
+
+.block {
+  position: relative;
+  max-width: 100%;
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.block-shape {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.block-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 60px;
+  padding: 11px 14px;
+}
+
+.block[data-shape="header"] > .block-top {
+  min-height: 62px;
+  padding-top: 20px;
+}
+
+.block[data-shape="loop"] {
+  padding-bottom: 30px;
+}
+
+.block[data-shape="loop"] > .block-top {
+  min-height: 52px;
+}
+
+.block-inside {
+  margin-left: 30px;
+}
+
+.block[data-ghost] {
+  animation: make-room 140ms ease-out;
+}
+
+@keyframes make-room {
+  from {
+    margin-bottom: -60px;
+    opacity: 0;
+  }
+}
+
+.slot {
+  min-height: 40px;
+  border: 0;
+  padding: 0 14px;
+  color: #141c23;
+  background: #fff;
+  font: inherit;
+  font-size: 1rem;
+}
+
+button.slot {
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+button.slot:hover {
+  background: #e4eef8;
+}
+
+.slot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.start-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.start-link input {
+  flex: 1 1 260px;
+  width: 300px;
+  min-width: 0;
+  border-radius: 2px;
+  font-weight: 400;
+}
+
+.start-link input::placeholder {
+  color: #5a6a78;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block[data-ghost] {
+    animation: none;
+  }
+}
