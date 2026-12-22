@@ -47,6 +47,19 @@ export {
 export { listScripts, scriptHeader, type ScriptGroup, type ScriptInfo } from "./logic/scripts";
 export { menuLabel, type ColorTheme } from "./tables/blocks";
 
+// Screens
+export { findImage, previewScreen, resolveColor, vectorDrawableToSvg } from "./preview";
+export type { ColorReader } from "./preview/resources/colors";
+export type {
+  CssColor,
+  Gradient,
+  PreviewBox,
+  PreviewImage,
+  PreviewOptions,
+  ScreenPreview,
+  Shape,
+} from "./preview/types";
+
 // Text
 export {
   canSpread,
