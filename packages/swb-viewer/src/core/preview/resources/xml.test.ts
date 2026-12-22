@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expectQuick } from "../../../../test/support/time";
 import { childElements, parseXml, textOf, type XmlElement } from "./xml";
 
 /** An element as `name(attributes)[children]`, which is short enough to compare. */
@@ -58,11 +59,11 @@ describe("parseXml", () => {
   });
 
   it("takes no longer for damaged files than for good ones", () => {
-    const start = performance.now();
-    for (const part of ["<", "<a ", "&#", '<a b="', "<!--", "<a b= ", "    ", "</", "<a\n"]) {
-      parseXml(`<a>${part.repeat(Math.floor(1_900_000 / part.length))}`);
-      parseXml(`<a ${part.repeat(Math.floor(1_900_000 / part.length))}`);
-    }
-    expect(performance.now() - start).toBeLessThan(3_000);
+    expectQuick(() => {
+      for (const part of ["<", "<a ", "&#", '<a b="', "<!--", "<a b= ", "    ", "</", "<a\n"]) {
+        parseXml(`<a>${part.repeat(Math.floor(1_900_000 / part.length))}`);
+        parseXml(`<a ${part.repeat(Math.floor(1_900_000 / part.length))}`);
+      }
+    });
   });
 });

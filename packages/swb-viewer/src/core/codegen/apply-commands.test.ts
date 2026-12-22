@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expectQuick } from "../../../test/support/time";
 import type { GeneratedFile } from "./types";
 import { runCommands } from "./apply-commands";
 import type { CodeCommand } from "./command-comments";
@@ -139,22 +140,31 @@ describe("runCommands", () => {
     });
   });
 
-  it("stops before a file gets too large or takes too long", () => {
+  it("stops before a file gets too large", () => {
     const doubled = Array.from({ length: 60 }, () => command("find-replace", "o", "oo"));
     expect(changed(...doubled)).toBe(FIVE_LINES);
+  });
 
-    const start = performance.now();
+  describe("in a very long file", () => {
     const long = file(`${"a".repeat(1_000_000)}\n`);
     const textAfter = (...commands: CodeCommand[]) => runCommands(long, commands).text;
-    const nearMiss = `${"a".repeat(200_000)}b`;
-    expect(textAfter(command("find-replace", nearMiss, ""))).toBe(long.text);
-    expect(textAfter(command("find-replace-all", nearMiss, ""))).toBe(long.text);
-    expect(textAfter(command("add", nearMiss, ""))).toBe(long.text);
-    expect(textAfter(command("find-replace", "a", ""))).toBe(long.text);
-    const slow = command("find-replace-all", `${"a".repeat(400)}b`, "");
-    expect(textAfter(...Array.from({ length: 1000 }, () => slow))).toBe(long.text);
-    const many = Array.from({ length: 100_000 }, () => command("add", "b", ""));
-    expect(textAfter(...many)).toBe(long.text);
-    expect(performance.now() - start).toBeLessThan(4000);
+
+    it("does not search for long when a text is almost there", () => {
+      const nearMiss = `${"a".repeat(200_000)}b`;
+      expectQuick(() => {
+        expect(textAfter(command("find-replace", nearMiss, ""))).toBe(long.text);
+        expect(textAfter(command("find-replace-all", nearMiss, ""))).toBe(long.text);
+        expect(textAfter(command("add", nearMiss, ""))).toBe(long.text);
+        expect(textAfter(command("find-replace", "a", ""))).toBe(long.text);
+      });
+    });
+
+    it.each([
+      ["slow", 1_000, command("find-replace-all", `${"a".repeat(400)}b`, "")],
+      ["short", 100_000, command("add", "b", "")],
+    ])("stops when many %s commands take too long together", (_, length, one) => {
+      const many = Array.from({ length }, () => one);
+      expectQuick(() => expect(textAfter(...many)).toBe(long.text));
+    });
   });
 });

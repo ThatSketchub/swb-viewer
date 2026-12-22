@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import type { Plugin } from "vite";
+import { defineConfig } from "vitest/config";
 
 /**
  * Projects come from strangers. The viewer never runs anything that is in them, and with these
@@ -70,4 +71,6 @@ export default defineConfig(({ command }) => ({
     dedupe: ["react", "react-dom"],
   },
   build: { target: "es2022" },
+  // The tests open whole projects, which takes a while on a slow computer.
+  test: { testTimeout: 30_000 },
 }));

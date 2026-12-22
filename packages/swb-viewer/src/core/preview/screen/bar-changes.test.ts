@@ -13,6 +13,7 @@ import {
   type ScriptDescription,
   type SwbDescription,
 } from "../../../../test/support/build-swb";
+import { expectQuick } from "../../../../test/support/time";
 import { readBarChanges } from "./bar-changes";
 
 const NOTHING = {
@@ -97,8 +98,9 @@ describe("readBarChanges", () => {
   it("needs little time for long source code", () => {
     const part =
       'setTitle(         "getSupportActionBar()       setStatusBarColor(Color.parseColor( ';
-    const start = performance.now();
-    read(onCreate([source(part.repeat(5_000))]));
-    expect(performance.now() - start).toBeLessThan(1_000);
+    expectQuick(() => {
+      read(onCreate([source(part.repeat(5_000))]));
+      read(onCreate([source("_toolbar.setVisibility(".repeat(50_000))]));
+    });
   });
 });

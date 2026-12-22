@@ -88,6 +88,8 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       include: ["src/**/*.test.{ts,tsx}", "test/**/*.test.{ts,tsx}"],
+      // Some tests build very large projects, which takes a while on a slow computer.
+      testTimeout: 30_000,
     },
   };
 });

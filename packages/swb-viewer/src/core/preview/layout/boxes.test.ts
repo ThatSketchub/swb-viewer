@@ -7,6 +7,7 @@ import {
   type ViewDescription,
   type ViewProperties,
 } from "../../../../test/support/build-swb";
+import { expectQuick } from "../../../../test/support/time";
 import type { TextMeasurer } from "../../text/measure";
 import type { SwbProject } from "../../types";
 import { previewScreen, type PreviewBox } from "../index";
@@ -271,9 +272,9 @@ describe("harmful layouts", () => {
       return nested;
     };
 
-    const start = performance.now();
-    expect(show(nest("RelativeLayout")).notes).toEqual([]);
-    expect(show(nest("ConstraintLayout")).notes).toHaveLength(1);
-    expect(performance.now() - start).toBeLessThan(2_000);
+    expectQuick(() => {
+      expect(show(nest("RelativeLayout")).notes).toEqual([]);
+      expect(show(nest("ConstraintLayout")).notes).toHaveLength(1);
+    });
   });
 });

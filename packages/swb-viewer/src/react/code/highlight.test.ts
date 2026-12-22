@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { expectQuick } from "../../../test/support/time";
 import { highlight } from "./highlight";
 
 const kinds = (code: string, language: "java" | "xml" | "json") =>
@@ -49,14 +50,12 @@ describe("highlight", () => {
   });
 
   it("stays fast on text that is hard to read", () => {
-    const hard = `${"/*".repeat(50_000)}${'"\\'.repeat(50_000)}${"<!--".repeat(50_000)}`;
-    const start = performance.now();
-    highlight(hard, "java");
-    highlight(hard, "xml");
-    highlight(hard, "json");
-    for (const language of ["java", "xml", "json"] as const)
-      highlight("a".repeat(500_000), language);
-
-    expect(performance.now() - start).toBeLessThan(1_000);
+    const hard = `${"/*".repeat(100_000)}${'"\\'.repeat(100_000)}${"<!--".repeat(100_000)}`;
+    expectQuick(() => {
+      for (const language of ["java", "xml", "json"] as const) {
+        highlight(hard, language);
+        highlight("a".repeat(500_000), language);
+      }
+    });
   });
 });

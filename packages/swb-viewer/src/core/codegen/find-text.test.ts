@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expectQuick } from "../../../test/support/time";
 import { positionsOf } from "./find-text";
 
 describe("positionsOf", () => {
@@ -31,9 +32,9 @@ describe("positionsOf", () => {
   });
 
   it("does not take longer for texts that repeat themselves", () => {
-    const start = performance.now();
-    expect([...positionsOf(`${"a".repeat(500_000)}b`, "a".repeat(2_000_000))]).toEqual([]);
-    expect([...positionsOf(`b${"a".repeat(500_000)}`, "a".repeat(2_000_000))]).toEqual([]);
-    expect(performance.now() - start).toBeLessThan(1000);
+    expectQuick(() => {
+      expect([...positionsOf(`${"a".repeat(500_000)}b`, "a".repeat(2_000_000))]).toEqual([]);
+      expect([...positionsOf(`b${"a".repeat(500_000)}`, "a".repeat(2_000_000))]).toEqual([]);
+    });
   });
 });

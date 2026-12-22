@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildProject } from "../../../test/support/build-project";
 import type { SwbDescription } from "../../../test/support/build-swb";
+import { expectQuick } from "../../../test/support/time";
 import { projectToMarkdown } from "./markdown";
 
 describe("projectToMarkdown", () => {
@@ -79,14 +80,14 @@ describe("projectToMarkdown", () => {
 
   it("is quick for long rows of line breaks and of fences", () => {
     const files = {
-      "data/files/java/Empty.java": `a${"\n".repeat(200_000)}b\n\n`,
+      "data/files/java/Empty.java": `a${"\n".repeat(400_000)}b\n\n`,
       "data/files/java/Fences.java": "```\n".repeat(200_000),
     };
-    const start = performance.now();
-    const own = projectToMarkdown(buildProject({ files }));
-
-    expect(own).toContain("\nb\n```\n");
-    expect(own).toContain("\n````java\n```\n");
-    expect(performance.now() - start).toBeLessThan(2000);
+    const project = buildProject({ files });
+    expectQuick(() => {
+      const own = projectToMarkdown(project);
+      expect(own).toContain("\nb\n```\n");
+      expect(own).toContain("\n````java\n```\n");
+    });
   });
 });

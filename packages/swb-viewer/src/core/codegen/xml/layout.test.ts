@@ -11,6 +11,7 @@ import {
   type ViewDescription,
   type ViewProperties,
 } from "../../../../test/support/build-swb";
+import { expectQuick } from "../../../../test/support/time";
 import { SwbError } from "../../errors";
 import { ViewType } from "../../tables/view-types";
 import { generateCode } from "../files";
@@ -723,10 +724,10 @@ describe("a layout that the author wrote", () => {
   });
 
   it("is read quickly, whatever is in it", () => {
-    const start = performance.now();
-    for (const part of ["<a>", "</a>", "<!--", '<a b="" ', '<a "=', "<", " ", 'a=""', "<a>x</a>"])
-      layoutToXml(withFile(`<a ${part.repeat(1_000_000 / part.length)}`), "main.xml");
-    expect(performance.now() - start).toBeLessThan(4000);
+    expectQuick(() => {
+      for (const part of ["<a>", "</a>", "<!--", '<a b="" ', '<a "=', "<", " ", 'a=""', "<a>x</a>"])
+        layoutToXml(withFile(`<a ${part.repeat(1_000_000 / part.length)}`), "main.xml");
+    });
   });
 });
 
@@ -741,24 +742,24 @@ describe("a harmful layout", () => {
   });
 
   it("does not fill the memory", () => {
-    const start = performance.now();
     let views = Array.from({ length: 40 }, (_, at) =>
       view("TextView", `text${at}`, { inject: "\n".repeat(100_000) }),
     );
     for (let depth = 0; depth < 90; depth++)
       views = [view("LinearLayout", `box${depth}`, {}, views)];
-    const text = mainLayout(views);
-    expect(text.length).toBeLessThan(11_000_000);
-    expect(text).toMatch(/\n<!-- This file is too long to show all of it\. -->\n$/);
-    expect(performance.now() - start).toBeLessThan(4000);
+    expectQuick(() => {
+      const text = mainLayout(views);
+      expect(text.length).toBeLessThan(11_000_000);
+      expect(text).toMatch(/\n<!-- This file is too long to show all of it\. -->\n$/);
+    });
   });
 
   it("does not take long because of the text in it", () => {
-    const start = performance.now();
     const spaces = " ".repeat(200_000);
-    for (const inject of [`android${spaces}`, `a${"a.".repeat(100_000)}`, `android:x="${spaces}`]) {
-      mainLayout([view("TextView", "title", { inject, convert: `a${".b".repeat(100_000)}` })]);
-    }
-    expect(performance.now() - start).toBeLessThan(4000);
+    const convert = `a${".b".repeat(100_000)}`;
+    expectQuick(() => {
+      for (const inject of [`android${spaces}`, `a${"a.".repeat(100_000)}`, `android:x="${spaces}`])
+        mainLayout([view("TextView", "title", { inject, convert })]);
+    });
   });
 });
