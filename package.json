@@ -1,0 +1,29 @@
+{
+  "name": "swb-viewer-workspace",
+  "private": true,
+  "type": "module",
+  "description": "View Sketchware projects (.swb files) in the browser: screens, blocks and code.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @swb-viewer/web",
+    "build": "npm run build --workspace swb-viewer && npm run build --workspace @swb-viewer/web",
+    "preview": "npm run preview --workspace @swb-viewer/web",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "oxlint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+coverage/
+.DS_Store
+*.log
+*.tgz
+
+# Real projects used for local testing. They belong to their authors, so never commit one.
+*.swb
+!apps/web/public/samples/*.swb
+/local/

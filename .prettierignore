@@ -1,0 +1,5 @@
+dist
+node_modules
+package-lock.json
+packages/swb-viewer/src/core/tables/data
+apps/web/public
