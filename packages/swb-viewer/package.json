@@ -11,7 +11,14 @@
     "viewer",
     "react"
   ],
+  "homepage": "https://github.com/ThatSketchub/swb-viewer#readme",
+  "bugs": "https://github.com/ThatSketchub/swb-viewer/issues",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ThatSketchub/swb-viewer.git",
+    "directory": "packages/swb-viewer"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
