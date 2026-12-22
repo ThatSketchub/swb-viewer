@@ -1,0 +1,171 @@
+/* The surface that blocks and screens are drawn on. */
+.swb-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--swb-well);
+}
+
+.swb-zoom,
+.swb-zoom-area {
+  position: absolute;
+  inset: 0;
+}
+
+.swb-zoom {
+  container-type: size;
+}
+
+.swb-zoom-area {
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+
+.swb-zoom-area:focus-visible {
+  outline-offset: -2px;
+}
+
+.swb-zoom-area[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.swb-zoom-content {
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  /* The end of a wide script can be moved out from under the buttons. */
+  padding: 16px 72px 24px 16px;
+}
+
+/* Upright, because there is more room next to a phone than below it. */
+.swb-zoom-tools {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--swb-line);
+  border-radius: 6px;
+  padding: 2px;
+  background: var(--swb-paper);
+}
+
+/* A phone held sideways is too low for a column. */
+@container (max-height: 200px) {
+  .swb-zoom-tools {
+    flex-direction: row-reverse;
+  }
+
+  .swb-zoom-content {
+    padding: 16px 16px 72px;
+  }
+}
+
+.swb-zoom-value {
+  min-width: 46px;
+  min-height: 34px;
+  border-radius: var(--swb-radius);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Two fingers do the same, and a small screen has better uses for the space. */
+@media (pointer: coarse) {
+  .swb-viewer[data-size="compact"] :is(.swb-zoom-step, .swb-zoom-value[data-start]) {
+    display: none;
+  }
+}
+
+.swb-script {
+  display: block;
+  overflow: visible;
+  user-select: none;
+}
+
+/*
+ * The same fonts as `SYSTEM_FONT_STACK`, which the texts are measured with. A page that sets a font
+ * for every element would win over a font that is inherited.
+ */
+.swb-script text,
+.swb-screen text {
+  font-family: "Swb Roboto", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: normal;
+  text-rendering: geometricPrecision;
+}
+
+.swb-script [data-block] {
+  cursor: pointer;
+}
+
+.swb-script-selection {
+  fill: none;
+  stroke: var(--swb-ink);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+/* A screen of the app. */
+.swb-screen {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--swb-line);
+  cursor: default;
+}
+
+.swb-screen-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: normal;
+  transform-origin: 0 0;
+}
+
+.swb-box,
+.swb-box-content {
+  position: absolute;
+}
+
+.swb-box-content {
+  inset: 0;
+  overscroll-behavior: auto;
+  scrollbar-width: none;
+}
+
+.swb-box-content::-webkit-scrollbar {
+  display: none;
+}
+
+.swb-box-shapes {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.swb-box[data-hidden] {
+  opacity: 0.35;
+}
+
+.swb-screen[data-outlines] .swb-box[data-view]::after,
+.swb-box[data-hidden]::after,
+.swb-box[data-selected]::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: calc(1px / var(--swb-scale)) dashed #006493;
+  pointer-events: none;
+  content: "";
+}
+
+.swb-screen .swb-box[data-selected]::after {
+  border: calc(2px / var(--swb-scale)) solid #0a84c6;
+  box-shadow: 0 0 0 calc(1px / var(--swb-scale)) #fff;
+}

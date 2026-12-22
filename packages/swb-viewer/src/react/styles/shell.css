@@ -1,0 +1,252 @@
+/* The frame of the viewer: header, navigation and the bar above the open page. */
+.swb-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--swb-line);
+  padding: 8px 12px;
+}
+
+.swb-app-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+  color: var(--swb-soft);
+  background: var(--swb-well);
+}
+
+.swb-app-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.swb-app-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.swb-app-name > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The focus only goes there for screen readers. */
+.swb-app-name h1:focus,
+.swb-main:focus {
+  outline: none;
+}
+
+.swb-app-name h1 {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.swb-app-name p {
+  color: var(--swb-soft);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.swb-head-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+/* It stands in the middle above the lower edge, where no tab and no button of the header is. */
+.swb-notice {
+  position: absolute;
+  z-index: 40;
+  bottom: 16px;
+  left: 50%;
+  width: max-content;
+  max-width: min(420px, calc(100% - 24px));
+  border-radius: var(--swb-radius);
+  padding: 8px 12px;
+  color: var(--swb-paper);
+  background: var(--swb-ink);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.swb-viewer[data-size="compact"] .swb-notice {
+  bottom: 64px;
+}
+
+.swb-notice:empty {
+  display: none;
+}
+
+.swb-body {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 208px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.swb-body > :is(.swb-sidebar, .swb-main) {
+  grid-row: 2;
+}
+
+.swb-warning {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--swb-line);
+  padding: 4px 12px;
+  background: var(--swb-well);
+}
+
+.swb-warning p {
+  min-width: 0;
+}
+
+/* It stands in a line of text, so it is lower than a button that stands alone. */
+.swb-viewer .swb-warning p > .swb-button {
+  min-height: 32px;
+  margin: -4px 0;
+  vertical-align: middle;
+}
+
+.swb-viewer[data-size="compact"] .swb-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.swb-viewer[data-size="compact"] .swb-hide-compact {
+  display: none;
+}
+
+.swb-sidebar {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--swb-line);
+  padding: 8px;
+}
+
+.swb-nav-section + .swb-nav-section {
+  margin-top: 12px;
+}
+
+.swb-nav-section h3 {
+  padding: 4px 10px;
+  color: var(--swb-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.swb-main {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.swb-bar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--swb-line);
+  padding: 6px 12px 0;
+}
+
+.swb-title {
+  flex: 0 1 auto;
+  align-self: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 36px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On a small screen the title is a button that opens the list of pages. */
+.swb-page-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.swb-page-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swb-page-title:focus-visible {
+  outline-offset: -2px;
+}
+
+.swb-viewer[data-size="compact"] .swb-bar {
+  padding: 4px 8px 0;
+}
+
+.swb-viewer[data-size="compact"] .swb-page-title {
+  min-height: 44px;
+  padding: 0 4px;
+}
+
+.swb-viewer[data-size="compact"] .swb-tab {
+  padding: 0 11px;
+}
+
+.swb-viewer[data-size="compact"] .swb-tab > svg {
+  display: none;
+}
+
+.swb-panel {
+  container: swb-panel / size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Only for people who listen to the page. */
+.swb-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A part that scrolls fills its place, so a line around it would be cut off. */
+.swb-scroll-box:focus-visible {
+  outline-offset: -2px;
+}
+
+.swb-status {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.swb-status p {
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+}
+
+.swb-status a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.swb-status progress {
+  width: min(280px, 80%);
+  accent-color: var(--swb-accent);
+}

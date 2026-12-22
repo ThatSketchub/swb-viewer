@@ -1,0 +1,411 @@
+/* Buttons, tabs, rows of a list, menus and sheets. */
+.swb-button,
+.swb-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  border-radius: var(--swb-radius);
+  white-space: nowrap;
+}
+
+.swb-button {
+  border: 1px solid var(--swb-line);
+  padding: 0 12px;
+}
+
+.swb-button[data-look="quiet"] {
+  border-color: transparent;
+  padding: 0 8px;
+  color: var(--swb-accent);
+}
+
+.swb-icon-button {
+  width: 34px;
+}
+
+.swb-icon-button[aria-pressed="true"] {
+  color: var(--swb-on-tint);
+  background: var(--swb-tint);
+}
+
+@media (hover: hover) {
+  .swb-button[data-look="plain"]:hover,
+  .swb-button[data-look="quiet"]:hover,
+  .swb-icon-button:enabled:not([aria-pressed="true"]):hover {
+    background: var(--swb-well);
+  }
+}
+
+/* The open tab is a block that hooks into the panel below it, like the blocks of a script. */
+.swb-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.swb-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: 5px 5px 0 0;
+  corner-shape: bevel;
+  padding: 0 14px;
+  color: var(--swb-soft);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.swb-tab[aria-selected="true"] {
+  color: var(--swb-on-accent);
+  background: var(--swb-accent);
+}
+
+.swb-tab[aria-selected="true"]::after {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 14px;
+  width: 16px;
+  height: 4px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 4px 100%);
+  content: "";
+}
+
+.swb-tab:focus-visible {
+  outline-offset: -4px;
+}
+
+.swb-tab[aria-selected="true"]:focus-visible {
+  outline-color: var(--swb-on-accent);
+}
+
+@media (hover: hover) {
+  .swb-tab[aria-selected="false"]:hover {
+    color: var(--swb-ink);
+    background: var(--swb-well);
+  }
+}
+
+.swb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  border-radius: var(--swb-radius);
+  padding: 4px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swb-row > svg {
+  color: var(--swb-soft);
+}
+
+.swb-row-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swb-row-detail {
+  flex: 1 1000 auto;
+  min-width: 24px;
+  overflow: hidden;
+  color: var(--swb-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swb-row[aria-current],
+.swb-row[aria-selected="true"] {
+  color: var(--swb-on-tint);
+  background: var(--swb-tint);
+}
+
+.swb-row:is([aria-current], [aria-selected="true"]) :is(svg, .swb-row-detail) {
+  color: inherit;
+}
+
+.swb-row:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .swb-row:not([aria-current], [aria-selected="true"]):hover {
+    background: var(--swb-well);
+  }
+}
+
+.swb-menu {
+  position: relative;
+}
+
+.swb-menu-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--swb-line);
+  border-radius: 6px;
+  padding: 4px;
+  background: var(--swb-paper);
+  box-shadow: var(--swb-shadow);
+}
+
+/* On a small screen the button is not at the edge, so the list starts from the header instead. */
+.swb-viewer[data-size="compact"] .swb-menu {
+  position: static;
+}
+
+.swb-viewer[data-size="compact"] .swb-menu-list {
+  right: 12px;
+  max-width: calc(100% - 24px);
+}
+
+.swb-menu-item {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  border-radius: var(--swb-radius);
+  padding: 9px 10px;
+  text-align: left;
+}
+
+.swb-menu-item > svg {
+  margin-top: 1px;
+  color: var(--swb-soft);
+}
+
+.swb-menu-item:focus-visible {
+  background: var(--swb-well);
+}
+
+@media (hover: hover) {
+  .swb-menu-item:hover {
+    background: var(--swb-well);
+  }
+}
+
+.swb-menu-label,
+.swb-menu-hint {
+  display: block;
+}
+
+.swb-menu-label {
+  font-weight: 500;
+}
+
+.swb-menu-hint {
+  color: var(--swb-soft);
+  font-size: 13px;
+}
+
+.swb-sheet {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  /* The row is as high as the viewer and not as its list, so that the panel can be a part of it. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+}
+
+.swb-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(8 13 18 / 0.45);
+  animation: swb-appear 160ms ease-out;
+}
+
+.swb-sheet-panel {
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  max-height: 86%;
+  border-radius: 10px 10px 0 0;
+  background: var(--swb-paper);
+  box-shadow: var(--swb-shadow);
+  animation: swb-rise 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.swb-sheet-panel[data-tall] {
+  height: 86%;
+}
+
+.swb-sheet-panel:focus-visible {
+  outline: none;
+}
+
+.swb-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--swb-line);
+  padding: 6px 6px 6px 16px;
+}
+
+.swb-sheet-head h2 {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swb-sheet-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+}
+
+.swb-viewer:not([data-size="compact"]) .swb-sheet {
+  align-items: center;
+}
+
+.swb-viewer:not([data-size="compact"]) .swb-sheet-panel {
+  width: min(560px, 90%);
+  border-radius: 8px;
+}
+
+@keyframes swb-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes swb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swb-sheet-scrim,
+  .swb-sheet-panel {
+    animation: none;
+  }
+}
+
+.swb-search {
+  position: relative;
+  display: block;
+  margin: 0 2px 8px;
+}
+
+.swb-search svg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  margin: auto;
+  color: var(--swb-soft);
+  pointer-events: none;
+}
+
+.swb-search input {
+  width: 100%;
+  min-height: 34px;
+  border: 1px solid var(--swb-line);
+  border-radius: var(--swb-radius);
+  padding: 0 10px 0 32px;
+}
+
+.swb-search input::placeholder {
+  color: var(--swb-soft);
+  opacity: 1;
+}
+
+.swb-swatch {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--swb-color), var(--swb-color)),
+    repeating-conic-gradient(#bbb 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+  box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.45);
+}
+
+/*
+ * A finger needs more room than a mouse, on every part of the viewer. Safari on a phone also zooms
+ * into a field when its text is smaller than 16 pixels.
+ */
+.swb-viewer[data-size="compact"]
+  :is(.swb-row, .swb-button, .swb-icon-button, .swb-file-tabs button, .swb-search input) {
+  min-height: 44px;
+}
+
+.swb-viewer[data-size="compact"] .swb-icon-button {
+  width: 44px;
+}
+
+.swb-viewer[data-size="compact"] .swb-search input {
+  font-size: 16px;
+}
+
+.swb-viewer[data-size="compact"] .swb-tree-toggle {
+  width: 28px;
+  height: 44px;
+}
+
+@media (pointer: coarse) {
+  .swb-viewer
+    :is(
+      .swb-row,
+      .swb-button,
+      .swb-icon-button,
+      .swb-tab,
+      .swb-switch button,
+      .swb-file-tabs button,
+      .swb-zoom-value,
+      .swb-search input
+    ) {
+    min-height: 44px;
+  }
+
+  .swb-viewer .swb-icon-button {
+    width: 44px;
+  }
+
+  .swb-viewer .swb-search input {
+    font-size: 16px;
+  }
+
+  .swb-viewer .swb-tree-toggle {
+    width: 28px;
+    height: 44px;
+  }
+}
+
+/* With forced colors a browser replaces every background, and then nothing looks selected. */
+@media (forced-colors: active) {
+  .swb-viewer
+    :is(
+      [aria-current],
+      [aria-selected="true"],
+      [aria-pressed="true"],
+      .swb-code-body [data-selected]
+    ) {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

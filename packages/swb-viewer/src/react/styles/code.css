@@ -1,0 +1,157 @@
+/* Code with line numbers. */
+.swb-code {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* A short sample on a page lets the page move on. */
+.swb-code-sample .swb-code {
+  overscroll-behavior: auto;
+}
+
+.swb-code:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Everything in it, because one other font would move the lines away from their numbers. */
+.swb-code-body,
+.swb-code-body * {
+  font: 13px / 20px var(--swb-mono);
+  tab-size: 4;
+  white-space: pre;
+}
+
+.swb-code-body {
+  width: max-content;
+  min-width: 100%;
+  padding-bottom: 20px;
+}
+
+.swb-code-chunk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  content-visibility: auto;
+  contain-intrinsic-width: auto 0;
+}
+
+.swb-code-numbers {
+  position: sticky;
+  left: 0;
+  width: calc(var(--swb-digits) * 1ch + 24px);
+  padding-right: 12px;
+  color: var(--swb-code-comment);
+  background: var(--swb-paper);
+  text-align: right;
+  user-select: none;
+}
+
+.swb-code-body code {
+  display: block;
+  padding-right: 24px;
+}
+
+.swb-code-body [data-kind="keyword"],
+.swb-code-body [data-kind="annotation"] {
+  color: var(--swb-code-keyword);
+}
+
+.swb-code-body [data-kind="type"],
+.swb-code-body [data-kind="tag"] {
+  color: var(--swb-code-type);
+}
+
+.swb-code-body [data-kind="function"],
+.swb-code-body [data-kind="attribute"] {
+  color: var(--swb-code-function);
+}
+
+.swb-code-body [data-kind="string"] {
+  color: var(--swb-code-string);
+}
+
+.swb-code-body [data-kind="number"] {
+  color: var(--swb-code-number);
+}
+
+.swb-code-body [data-kind="comment"] {
+  color: var(--swb-code-comment);
+}
+
+.swb-code-body [data-selected] {
+  background: var(--swb-tint);
+}
+
+/* A letter that turns the reading direction. It is kept from turning the text around it. */
+.swb-code-body [data-mark] {
+  unicode-bidi: isolate;
+}
+
+.swb-code-body [data-mark]::before {
+  color: var(--swb-paper);
+  background: var(--swb-code-number);
+  content: attr(data-mark);
+}
+
+.swb-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border-bottom: 1px solid var(--swb-line);
+  padding: 3px 8px 3px 12px;
+}
+
+.swb-panel-head h3,
+.swb-file-title,
+.swb-file-tabs {
+  flex: 1;
+  min-width: 0;
+}
+
+.swb-file-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swb-panel-head h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A finger cannot ask for the rest of a name that is cut off, so all of it shows on a phone. */
+.swb-viewer[data-size="compact"] .swb-file-title {
+  display: block;
+}
+
+.swb-viewer[data-size="compact"] .swb-file-title h3 {
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.swb-file-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  margin-left: -6px;
+  scrollbar-width: none;
+}
+
+.swb-file-tabs button {
+  flex: none;
+  min-height: 30px;
+  border-radius: var(--swb-radius);
+  padding: 0 10px;
+}
+
+.swb-code-page,
+.swb-file {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}

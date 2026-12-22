@@ -1,0 +1,207 @@
+/*
+ * Colors and sizes. Change the look of the viewer by setting these on `.swb-viewer`. They are in
+ * `:where()`, so that the rules of a page win in both themes and in any order of the style sheets.
+ *
+ * The blocks and the screens have strong colors of their own, so everything around them is quiet.
+ */
+:where(.swb-viewer) {
+  --swb-paper: #f6f9ff;
+  --swb-well: #e7eef6;
+  --swb-ink: #141c23;
+  --swb-soft: #4a5a69;
+  --swb-line: #cbd7e3;
+  --swb-accent: #006493;
+  --swb-on-accent: #fff;
+  --swb-tint: #cfe6fb;
+  --swb-on-tint: #00334d;
+  --swb-shadow: 0 6px 24px rgb(20 28 35 / 0.18);
+
+  --swb-code-keyword: #7638b0;
+  --swb-code-type: #006493;
+  --swb-code-function: #7a4d00;
+  --swb-code-string: #3a6f1c;
+  --swb-code-number: #a34a00;
+  --swb-code-comment: #586672;
+
+  --swb-radius: 4px;
+  --swb-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+
+  color-scheme: light;
+}
+
+.swb-viewer {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* A column without a limit would grow with a long text in it, here and in the grids inside. */
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  color: var(--swb-ink);
+  background: var(--swb-paper);
+  font-size: 14px;
+  font-style: normal;
+  font-variant: normal;
+  font-weight: 400;
+  line-height: 1.45;
+  /* The rest is what a page can hand down to everything in it. The drawings are measured without. */
+  direction: ltr;
+  hyphens: manual;
+  letter-spacing: normal;
+  overflow-wrap: normal;
+  text-align: left;
+  text-indent: 0;
+  text-shadow: none;
+  text-transform: none;
+  white-space: normal;
+  word-break: normal;
+  word-spacing: normal;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:where(.swb-viewer[data-theme="dark"]) {
+  --swb-paper: #111a22;
+  --swb-well: #0a1016;
+  --swb-ink: #dde5ee;
+  --swb-soft: #a4b3c1;
+  --swb-line: #2b3947;
+  --swb-accent: #8dcdff;
+  --swb-on-accent: #00344f;
+  --swb-tint: #10405c;
+  --swb-on-tint: #d5ecff;
+  --swb-shadow: 0 6px 24px rgb(0 0 0 / 0.5);
+
+  --swb-code-keyword: #cfa3ff;
+  --swb-code-type: #8dcdff;
+  --swb-code-function: #ecc27a;
+  --swb-code-string: #a5d487;
+  --swb-code-number: #ffb27a;
+  --swb-code-comment: #9ba9b7;
+
+  color-scheme: dark;
+}
+
+/*
+ * A server that writes the page does not know the visitor's device, so the viewer says "system" until
+ * its scripts run. These are the same values as above, and a test compares both lists.
+ */
+@media (prefers-color-scheme: dark) {
+  :where(.swb-viewer[data-theme="system"]) {
+    --swb-paper: #111a22;
+    --swb-well: #0a1016;
+    --swb-ink: #dde5ee;
+    --swb-soft: #a4b3c1;
+    --swb-line: #2b3947;
+    --swb-accent: #8dcdff;
+    --swb-on-accent: #00344f;
+    --swb-tint: #10405c;
+    --swb-on-tint: #d5ecff;
+    --swb-shadow: 0 6px 24px rgb(0 0 0 / 0.5);
+
+    --swb-code-keyword: #cfa3ff;
+    --swb-code-type: #8dcdff;
+    --swb-code-function: #ecc27a;
+    --swb-code-string: #a5d487;
+    --swb-code-number: #ffb27a;
+    --swb-code-comment: #9ba9b7;
+
+    color-scheme: dark;
+  }
+}
+
+.swb-viewer,
+.swb-viewer *,
+.swb-viewer *::before,
+.swb-viewer *::after {
+  box-sizing: border-box;
+}
+
+/* A page around the viewer has rules for elements. These win over them, but not over any class. */
+.swb-viewer :where(h1, h2, h3, p, ul, li, dl, dt, dd, pre) {
+  margin: 0;
+  padding: 0;
+}
+
+.swb-viewer :where(ul) {
+  list-style: none;
+}
+
+.swb-viewer :where(pre, code) {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+}
+
+.swb-viewer :where(code) {
+  display: inline;
+}
+
+.swb-viewer :where(h1, h2, h3) {
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+/* The buttons that a page adds to the header keep the look that they have on the page. */
+.swb-own-actions {
+  display: contents;
+}
+
+.swb-viewer :where(button, input):not(:where(.swb-own-actions *)) {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.swb-viewer :where(button):not(:where(.swb-own-actions *)) {
+  cursor: pointer;
+}
+
+.swb-viewer :where(button:disabled):not(:where(.swb-own-actions *)) {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.swb-viewer :where(svg, img):not(:where(.swb-own-actions *)) {
+  flex: none;
+  max-width: none;
+}
+
+.swb-viewer :focus {
+  outline: none;
+}
+
+.swb-viewer :focus-visible {
+  outline: 2px solid var(--swb-accent);
+  outline-offset: 1px;
+}
+
+.swb-note {
+  color: var(--swb-soft);
+  font-size: 13px;
+}
+
+.swb-empty {
+  align-self: center;
+  max-width: 44ch;
+  margin: auto;
+  padding: 24px;
+  color: var(--swb-soft);
+  text-align: center;
+}

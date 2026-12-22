@@ -14,9 +14,10 @@
   "scripts": {
     "dev": "npm run dev --workspace @swb-viewer/web",
     "build": "npm run build --workspace swb-viewer && npm run build --workspace @swb-viewer/web",
+    "check:package": "node scripts/check-package.ts",
     "preview": "npm run preview --workspace @swb-viewer/web",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
