@@ -9,4 +9,16 @@ export type { OpenLimits } from "./archive/open-archive";
 export { SwbError, type SwbErrorCode } from "./errors";
 export { resolveLink, type DownloadOptions } from "./archive/load";
 export { isContainerType, viewClassName, ViewType } from "./tables/view-types";
+
+// Text
+export {
+  canSpread,
+  createCanvasMeasurer,
+  MONOSPACE_FONT_STACK,
+  SYSTEM_FONT,
+  SYSTEM_FONT_STACK,
+  type FontWeight,
+  type TextMeasurer,
+  type TextStyle,
+} from "./text/measure";
 export { cssColor } from "./color";
