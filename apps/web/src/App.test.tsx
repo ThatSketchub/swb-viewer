@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { addMissingBrowserParts } from "../../../packages/swb-viewer/test/support/browser";
+import { buildSh } from "../../../packages/swb-viewer/test/support/build-sh";
 import { buildSwb } from "../../../packages/swb-viewer/test/support/build-swb";
 import { App } from "./App";
 
@@ -11,10 +12,11 @@ const LINK = "https://files.example/garden.swb";
 
 const garden = project("Garden");
 const kitchen = project("Kitchen");
+const cellar = project("Cellar", buildSh);
 
-function project(appName: string): Uint8Array<ArrayBuffer> {
+function project(appName: string, build = buildSwb): Uint8Array<ArrayBuffer> {
   const screens = [{ name: "main" }, { name: "plant" }];
-  return new Uint8Array(buildSwb({ info: { appName }, screens }));
+  return new Uint8Array(build({ info: { appName }, screens }));
 }
 
 let root: Root | null = null;
@@ -225,6 +227,22 @@ describe("the website", () => {
     expect(openName()).toBe("Kitchen");
     await go(-1);
     expect(openName()).toBe("Garden");
+  });
+
+  it("opens an export from Sketchub that is chosen, dropped or behind a link", async () => {
+    await visit("/");
+    await choose(cellar, "Cellar.zip");
+    expect(openName()).toBe("Cellar");
+
+    await visit("/");
+    await drop(new File(["picture"], "picture.png"), new File([cellar], "Cellar.sh"));
+    expect(openName()).toBe("Cellar");
+    await drop(new File(["#!/bin/sh"], "build.sh"), new File([kitchen], "Kitchen.swb"));
+    expect(openName()).toBe("Kitchen");
+
+    answer = () => new Response(cellar);
+    await visit("/?url=files.example/cellar.sh");
+    expect(openName()).toBe("Cellar");
   });
 
   it("stops a download when the visitor closes it", async () => {

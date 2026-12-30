@@ -45,6 +45,9 @@ const MODEL_FILES = new Set([
 
 const RESOURCE_FOLDERS = new Set(["icons", "images", "sounds", "fonts"]);
 
+/** Sketchub numbers the files that it exports, and keeps their names in this list. */
+const SKETCHUB_LIST = "temp/index.json";
+
 const utf8 = new TextDecoder("utf-8");
 const strictUtf8 = new TextDecoder("utf-8", { fatal: true });
 
@@ -57,7 +60,10 @@ export interface OpenedArchive extends ProjectFiles {
 /** A file with its cleaned path. */
 type PathEntry = readonly [path: string, entry: ZipEntry];
 
-/** Opens a `.swb` file, or one of the older archives that Sketchware projects were shared in. */
+/**
+ * Opens a `.swb` file from Sketchware Pro, a `.sh` file from Sketchub, or one of the other archives
+ * that projects were shared in. What is inside tells them apart, because many have another ending.
+ */
 export function openArchive(data: Uint8Array, limits: OpenLimits = DEFAULT_LIMITS): OpenedArchive {
   return openAtDepth(data, limits, 0);
 }
@@ -84,48 +90,67 @@ function openAtDepth(data: Uint8Array, limits: OpenLimits, depth: number): Opene
 
   // Sketchware Pro only opens the first of these layouts, so it goes before the others.
   const files =
-    fromProjectFolder(entries) ?? fromNumberedFiles(entries) ?? fromDeviceFolders(entries);
+    fromProjectFolder(entries) ?? fromSketchubExport(entries) ?? fromDeviceFolders(entries);
   if (files) return new ArchiveFiles(uniqueFiles(files), limits);
 
-  // Somebody zipped the .swb file itself.
-  const inner = entries.filter(([path]) => /\.(swb|zip)$/i.test(path));
+  // Somebody zipped the project file itself. A .zip file next to it is something else.
+  const projects = projectFilesIn(entries);
+  const inner = projects.length > 0 ? projects : entries.filter(([path]) => /\.zip$/i.test(path));
   if (inner.length === 1 && depth === 0) {
     return openAtDepth(inner[0]![1].read(), limits, depth + 1);
   }
-  throw notAProject(entries);
+  throw notAProject(entries, projects.length);
 }
+
+/** The files that have the ending of a project. A `.swb` goes first, because it holds the most. */
+function projectFilesIn(entries: readonly PathEntry[]): PathEntry[] {
+  const backups = entries.filter(([path]) => /\.swb$/i.test(path));
+  if (backups.length > 0) return backups;
+  // Most .sh files are shell scripts, and only what is inside tells them apart.
+  return entries.filter(
+    ([path, entry]) => /\.sh(?:-zip)?$/i.test(path) && looksLikeZip(entry.read()),
+  );
+}
+
+const WHAT_TO_OPEN = "Open a .swb file from Sketchware Pro or a .sh file from Sketchub.";
 
 function notAnArchive(data: Uint8Array): SwbError {
   if (data.length === 0) {
     return new SwbError(
       "not-an-archive",
-      "This file is empty. Download it again, or make a new backup in Sketchware Pro.",
+      "This file is empty. Download it again, or make a new backup of the project.",
     );
   }
   const start = utf8.decode(data.subarray(0, 256)).trimStart();
-  return new SwbError(
-    "not-an-archive",
-    /^<(?:!doctype html|html|head)\b/i.test(start)
-      ? "This is a web page, not a Sketchware project. Open the .swb file itself."
-      : "This is not a Sketchware project. Open a .swb file from Sketchware Pro.",
-  );
+  if (/^<(?:!doctype html|html|head)\b/i.test(start)) {
+    return new SwbError(
+      "not-an-archive",
+      "This is a web page, not a Sketchware project. Open the project file itself.",
+    );
+  }
+  if (start.startsWith("#!")) {
+    return new SwbError(
+      "not-an-archive",
+      "This is a shell script, not a Sketchware project. " +
+        "Only .sh files from Sketchub can be opened here.",
+    );
+  }
+  return new SwbError("not-an-archive", `This is not a Sketchware project. ${WHAT_TO_OPEN}`);
 }
 
-function notAProject(entries: readonly PathEntry[]): SwbError {
+function notAProject(entries: readonly PathEntry[], projectCount: number): SwbError {
   const paths = new Set(entries.map(([path]) => path));
   if (paths.has("AndroidManifest.xml") && paths.has("classes.dex")) {
     return new SwbError(
       "not-a-project",
-      "This is an Android app (APK), not a Sketchware project. " +
-        "Open a .swb file from Sketchware Pro.",
+      `This is an Android app (APK), not a Sketchware project. ${WHAT_TO_OPEN}`,
     );
   }
-  const projects = entries.filter(([path]) => /\.swb$/i.test(path));
   return new SwbError(
     "not-a-project",
-    projects.length > 1
+    projectCount > 1
       ? "This archive holds more than one project. Unpack it and open one of them."
-      : "There is no Sketchware project inside this file. Open a .swb file from Sketchware Pro.",
+      : `There is no Sketchware project inside this file. ${WHAT_TO_OPEN}`,
   );
 }
 
@@ -139,7 +164,7 @@ function uniqueFiles(files: readonly PathEntry[]): Map<string, ZipEntry> {
     throw new SwbError(
       "damaged",
       "This archive holds two files with the same name, so it is not clear what belongs to the " +
-        "project. Make a new backup in Sketchware Pro.",
+        "project. Make a new backup of it.",
     );
   }
   return new Map(files);
@@ -176,9 +201,12 @@ function fromProjectFolder(entries: readonly PathEntry[]): PathEntry[] | null {
 
 /** Returns an empty text when the project is not inside a folder. */
 function findProjectFolder(entries: readonly PathEntry[]): string | null {
+  const isSketchubExport = entries.some(([path]) => path === SKETCHUB_LIST);
   let folder: string | null = null;
   for (const [path] of entries) {
     if (path === "project") return "";
+    // Such a file can be one that the author made, in a folder that Sketchub has numbered.
+    if (isSketchubExport && path.startsWith("temp/")) continue;
     const match = /^(.*\/)?data\/(?:logic|view|file)$/.exec(path);
     if (!match) continue;
     const found = match[1] ?? "";
@@ -218,11 +246,14 @@ function fromDeviceFolders(entries: readonly PathEntry[]): PathEntry[] | null {
   return files;
 }
 
-/** Some older archives number their files and keep the names in `temp/index.json`. */
-function fromNumberedFiles(entries: readonly PathEntry[]): PathEntry[] | null {
-  const index = entries.find(([path]) => path === "temp/index.json")?.[1];
+/**
+ * An export from Sketchub, usually with the ending `.sh` or `.zip`. The list says for every number
+ * which name the file has, and where Sketchub puts it when somebody imports the project.
+ */
+function fromSketchubExport(entries: readonly PathEntry[]): PathEntry[] | null {
+  const index = entries.find(([path]) => path === SKETCHUB_LIST)?.[1];
   if (!index) return null;
-  checkDataFileSize("temp/index.json", index.size);
+  checkDataFileSize(SKETCHUB_LIST, index.size);
 
   const list = index.read();
   if (crc32(list) !== index.checksum) throw damagedArchive();
@@ -243,8 +274,7 @@ function fromNumberedFiles(entries: readonly PathEntry[]): PathEntry[] | null {
   }
 
   const files: PathEntry[] = [];
-  // The app icon can be there in several sizes, all with the same name.
-  const icons = new Map<string, ZipEntry>();
+  const names = new Set<string>();
   let hasProject = false;
   for (const item of items as unknown[]) {
     if (!isObject(item)) continue;
@@ -259,14 +289,20 @@ function fromNumberedFiles(entries: readonly PathEntry[]): PathEntry[] | null {
     if (path === null) continue;
 
     for (const [inside, entry] of numbered.get(id) ?? []) {
-      if (type === "icons") icons.set(path + inside, entry);
-      else files.push([path + inside, entry]);
+      // After an export that did not come to its end, its files are still there in the next one.
+      if ((inside !== "") !== (type === "dir")) continue;
+      // Sketchub forgets the folders of the resources, so the sizes of an app icon can all have the
+      // same name. An import gives the name to the first of them.
+      const lowerName = (path + inside).toLowerCase();
+      if (RESOURCE_FOLDERS.has(type) && names.has(lowerName)) continue;
+      names.add(lowerName);
+      files.push([path + inside, entry]);
       if (/^(?:project|data\/(?:logic|view|file))$/.test(path + inside)) hasProject = true;
     }
     // Every number belongs to one file, so a longer list cannot make this slow.
     numbered.delete(id);
   }
-  return hasProject ? [...files, ...icons] : null;
+  return hasProject ? files : null;
 }
 
 function checkDataFileSize(path: string, size: number): void {
@@ -317,7 +353,7 @@ class ArchiveFiles implements OpenedArchive {
   bytes(path: string): Uint8Array {
     const entry = this.#entries.get(path);
     if (!entry) throw new SwbError("missing-file", `This project has no file called ${path}.`);
-    const data = entry.read();
+    const data = entry.read(path);
     if (crc32(data) !== entry.checksum) {
       // Much of the model can still be read after that, and a warning tells about the rest.
       if (!MODEL_FILES.has(path)) throw damagedFile(path);

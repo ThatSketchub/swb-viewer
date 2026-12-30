@@ -7,7 +7,10 @@ import type { SwbProject } from "./types";
 /** Limits for the size of a project. Every one that is left out has its usual value. */
 export type OpenOptions = Partial<OpenLimits>;
 
-/** Opens a project from the bytes of a `.swb` file. Throws a `SwbError` when that is not possible. */
+/**
+ * Opens a project from the bytes of a `.swb` or `.sh` file. Throws a `SwbError` when that is not
+ * possible.
+ */
 export function openSwb(data: ArrayBuffer | Uint8Array, options: OpenOptions = {}): SwbProject {
   try {
     const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);

@@ -1,8 +1,8 @@
 # swb-viewer
 
-Shows project files of [Sketchware Pro](https://github.com/Sketchware-Pro/Sketchware-Pro) (`.swb`) in
-the browser: the screens, the blocks, and the Java and XML code that they make. It needs no server of
-its own.
+Shows project files of [Sketchware Pro](https://github.com/Sketchware-Pro/Sketchware-Pro) (`.swb`) and
+of Sketchub (`.sh`) in the browser: the screens, the blocks, and the Java and XML code that they make.
+It needs no server of its own.
 
 ## Install
 
@@ -57,6 +57,9 @@ window.
 
 ### The source
 
+- It can be a `.swb` file from Sketchware Pro, a `.sh` file from Sketchub, a `.sh-zip` file from SH
+  Recovery, or a ZIP file with one of them in it. The viewer looks at what is inside, so the file can
+  have any name, and a link needs no ending. A shell script gets a message that says what it is.
 - The browser downloads a link itself. A link to another website only works when the server of the file
   sends the header `Access-Control-Allow-Origin`.
 - Links are loaded without cookies. For a file behind a sign-in, load it yourself and pass the `Blob`.
@@ -138,7 +141,7 @@ const markdown = projectToMarkdown(project);
 
 | Function                                          | What it does                                                                                                  |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `openSwb(bytes)`                                  | Opens a project. Throws a `SwbError` with a `code` and a message for people.                                  |
+| `openSwb(bytes)`                                  | Opens a `.swb` or `.sh` file. Throws a `SwbError` with a `code` and a message for people.                     |
 | `loadSwb(source)`                                 | Does the same with a link, a `File`, a `Blob` or bytes.                                                       |
 | `generateCode(project)`                           | The Java and XML files that the app makes from the project, and the text files of the author up to 1 MB each. |
 | `activityToJava(project, "MainActivity.java")`    | The code of one activity.                                                                                     |

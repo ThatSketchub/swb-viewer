@@ -822,7 +822,7 @@ describe("a project with a damaged file", () => {
         code: "damaged",
         message:
           `This project cannot be opened. The file ${path} is damaged and cannot be read. ` +
-          "Make a new backup in Sketchware Pro.",
+          "Make a new backup of the project.",
       });
     expect(open({ "data/view": damaged })).toThrow(error("data/view"));
     expect(open({ "data/file": damaged, "data/view": damaged, "data/logic": damaged })).toThrow(
@@ -836,7 +836,7 @@ describe("a project with a damaged file", () => {
     const swb = buildZip(names.map((name) => ({ name, content: "x", hasPassword: true })));
     expect(() => openSwb(swb)).toThrow(
       "This project cannot be opened. The file data/file is protected with a password. " +
-        "Make a new backup in Sketchware Pro.",
+        "Make a new backup of the project.",
     );
   });
 
@@ -907,7 +907,7 @@ describe("a project without some of its files", () => {
     );
     expect(project.info.appName).toBe("Diary");
     expect(project.activities).toMatchObject([{ name: "main" }]);
-    expect(project.warnings).toEqual(["This project has no screens and no blocks yet."]);
+    expect(project.warnings).toEqual(["There are no screens and no blocks in this file."]);
   });
 });
 

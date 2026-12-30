@@ -15,7 +15,8 @@ export function EmbeddedMessage({ failure }: { failure: Failure | null }) {
         </div>
       ) : (
         <p>
-          This page has no link to a project. Add ?url= and the link of a .swb file to its address.
+          This page has no link to a project. Add ?url= and the link of a .swb or .sh file to its
+          address.
         </p>
       )}
     </main>

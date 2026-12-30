@@ -11,15 +11,18 @@ import {
   packArchive,
   swbFiles,
   view,
+  type SwbDescription,
 } from "../support/build-swb";
+import { buildSh } from "../support/build-sh";
 import { button, click, prepareViewerTests, show, showLoading, update } from "./show-viewer";
 
-const source = buildSwb({
+const garden: SwbDescription = {
   info: { appName: "Garden", packageName: "com.example.garden" },
   screens: [{ name: "main" }, { name: "plant" }],
   layouts: { "main.xml": [view("TextView", "title", { text: "Hello" })] },
   logic: { "MainActivity.java": { scripts: [onCreate([block("finishActivity")])] } },
-});
+};
+const source = buildSwb(garden);
 
 const headingOf = (element: HTMLElement) => element.querySelector("h1")?.textContent;
 
@@ -33,6 +36,16 @@ describe("SwbViewer", () => {
     expect(headingOf(element)).toBe("Garden");
     expect(element.querySelector("nav")?.textContent).toContain("plant");
     expect(onLoad).toHaveBeenCalledOnce();
+  });
+
+  it("shows the screens and the blocks of an export from Sketchub", async () => {
+    const file = new File([Uint8Array.from(buildSh(garden))], "garden.sh");
+    const element = await show({ source: file });
+
+    expect(headingOf(element)).toBe("Garden");
+    expect(element.querySelector(".swb-screen")?.textContent).toContain("Hello");
+    await click(button(element, "Blocks"));
+    expect(element.querySelector(".swb-script")?.getAttribute("aria-label")).toContain("1 block");
   });
 
   it("goes from page to page and tells the page around it", async () => {
@@ -248,11 +261,11 @@ describe("a project with a damaged part", () => {
     expect(warningOf(element)).toBe(warnings[0]);
   });
 
-  it("does not speak of damage when a project only has no screens yet", async () => {
+  it("does not speak of damage when a file only has no screens", async () => {
     const { project } = swbFiles({});
     const element = await show({ source: packArchive({ project: encrypt(project!) }) });
 
-    expect(warningOf(element)).toContain("This project has no screens and no blocks yet.");
+    expect(warningOf(element)).toContain("There are no screens and no blocks in this file.");
     expect(warningOf(element)).not.toContain("damaged");
   });
 

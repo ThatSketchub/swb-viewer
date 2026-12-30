@@ -2,7 +2,7 @@
   "name": "swb-viewer-workspace",
   "private": true,
   "type": "module",
-  "description": "View Sketchware projects (.swb files) in the browser: screens, blocks and code.",
+  "description": "View Sketchware projects (.swb and .sh files) in the browser: screens, blocks and code.",
   "license": "MIT",
   "workspaces": [
     "packages/*",

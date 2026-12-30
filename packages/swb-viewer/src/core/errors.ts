@@ -40,7 +40,7 @@ export function damagedArchive(cause?: unknown): SwbError {
   return new SwbError(
     "damaged",
     "This file is damaged and cannot be opened. " +
-      "Download it again, or make a new backup in Sketchware Pro.",
+      "Download it again, or make a new backup of the project.",
     { cause },
   );
 }

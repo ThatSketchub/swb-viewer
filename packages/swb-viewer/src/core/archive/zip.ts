@@ -9,7 +9,8 @@ export interface ZipEntry {
   compressedSize: number;
   /** The CRC-32 of the content, as the archive has it. `read` does not compare it. */
   checksum: number;
-  read(): Uint8Array;
+  /** Unpacks the file. An error calls it by `shownName`, or by its name in the archive. */
+  read(shownName?: string): Uint8Array;
 }
 
 export interface ZipLimits {
@@ -110,14 +111,14 @@ export function readZip(data: Uint8Array, limits: ZipLimits): ZipEntry[] {
         size,
         compressedSize,
         checksum,
-        read() {
+        read(shownName = name) {
           if (flags & 1) {
-            throw new SwbError("damaged", `The file ${name} is protected with a password.`);
+            throw new SwbError("damaged", `The file ${shownName} is protected with a password.`);
           }
           try {
             return unpack(data, view, localOffset, method, compressedSize, size);
           } catch (cause) {
-            throw damagedFile(name, cause);
+            throw damagedFile(shownName, cause);
           }
         },
       });

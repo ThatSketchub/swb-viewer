@@ -89,10 +89,11 @@ export function parseProject(files: OpenedArchive): SwbProject {
     buildSettings: textMap(parseJsonFile(buildSettings)),
     files,
   };
-  const isNew = main.every((file) => file.isMissing);
-  const warnings = (isNew ? [details] : [details, ...main, ...others, settings, buildSettings])
+  // The project is new, or the export has lost them.
+  const isEmpty = main.every((file) => file.isMissing);
+  const warnings = (isEmpty ? [details] : [details, ...main, ...others, settings, buildSettings])
     .flatMap((file) => damageOf(file, files))
-    .concat(isNew ? "This project has no screens and no blocks yet." : []);
+    .concat(isEmpty ? "There are no screens and no blocks in this file." : []);
   return { ...project, warnings };
 }
 
@@ -174,7 +175,7 @@ function readDataFile(files: OpenedArchive, path: DataFile["path"]): DataFile {
 function nothingToShow(cause: SwbError): SwbError {
   return new SwbError(
     "damaged",
-    `This project cannot be opened. ${cause.message} Make a new backup in Sketchware Pro.`,
+    `This project cannot be opened. ${cause.message} Make a new backup of the project.`,
     { cause },
   );
 }

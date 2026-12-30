@@ -1,8 +1,8 @@
 /**
  * The project model that every other module works on.
  *
- * `parseProject` turns the files inside a `.swb` into these plain objects. The block renderer, the
- * code generators and the screen preview only read them, and none of them changes a project.
+ * `parseProject` turns the files inside a project file into these plain objects. The block renderer,
+ * the code generators and the screen preview only read them, and none of them changes a project.
  */
 
 /** A color the way Android stores it: a signed 32-bit integer, `0xAARRGGBB`. */
@@ -23,7 +23,8 @@ export interface ProjectFileEntry {
  * The files of a project. A file is only unpacked when something asks for it, so listing the files
  * of a large project is cheap.
  *
- * Paths always follow the layout of a current `.swb`, even when the archive uses an older one.
+ * Paths always follow the layout of a current `.swb`, also when the project comes from a `.sh` or
+ * from an older archive.
  */
 export interface ProjectFiles {
   list(): readonly ProjectFileEntry[];

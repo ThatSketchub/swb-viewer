@@ -8,6 +8,9 @@ coverage/
 *.tgz
 
 # Real projects used for local testing. They belong to their authors, so never commit one.
+# A .sh is an export from Sketchub here, so add a shell script with `git add --force`.
 *.swb
+*.sh
+*.sh-zip
 !apps/web/public/samples/*.swb
 /local/

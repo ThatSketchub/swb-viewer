@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildSwb, view } from "../../test/support/build-swb";
+import { buildSh } from "../../test/support/build-sh";
+import { buildSwb, view, type SwbDescription } from "../../test/support/build-swb";
 import { buildZip } from "../../test/support/build-zip";
 import { loadSwb, openSwb, SwbError, type SwbProject } from "./index";
 
-const swb = buildSwb({
+const diary: SwbDescription = {
   info: { appName: "Diary" },
   layouts: { "main.xml": [view("TextView", "title", { text: "Hello" })] },
-});
+};
+const swb = buildSwb(diary);
 
 /** The bytes in an `ArrayBuffer` of their own. */
 const buffer = Uint8Array.from(swb).buffer;
@@ -25,6 +27,11 @@ describe("openSwb", () => {
   it("opens the bytes of a project", () => {
     expectDiary(openSwb(swb));
     expectDiary(openSwb(buffer));
+  });
+
+  it("opens an export from Sketchub", () => {
+    expectDiary(openSwb(buildSh(diary)));
+    expectDiary(openSwb(buildSh(diary, { isOld: true })));
   });
 
   it("opens bytes that lie in the middle of a larger buffer", () => {

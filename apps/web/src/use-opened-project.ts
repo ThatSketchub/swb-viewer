@@ -37,7 +37,7 @@ interface HistoryState {
 }
 
 const INCOMPLETE_LINK =
-  "This link is not complete. A link starts with https:// and points to a .swb file.";
+  "This link is not complete. A link starts with https:// and points to a .swb or .sh file.";
 
 const VISIT = performance.timeOrigin;
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildSh, packSh } from "../../../test/support/build-sh";
 import { buildSwb, encrypt, packArchive, packSwb } from "../../../test/support/build-swb";
 import { buildZip, type ZipFileDescription } from "../../../test/support/build-zip";
 import { DEFAULT_LIMITS, openArchive, type OpenLimits } from "./open-archive";
@@ -257,7 +258,35 @@ describe("a copy of the .sketchware folder", () => {
   });
 });
 
-describe("the numbered files of some older archives", () => {
+describe("an export from Sketchub", () => {
+  const project = {
+    logic: { "MainActivity.java": { variables: { count: "number" } } },
+    resources: {
+      images: { "leaf.png": Uint8Array.of(1, 2, 3) },
+      sounds: { "rain.mp3": Uint8Array.of(4) },
+      icon: Uint8Array.of(5),
+    },
+    files: { "data/files/java/Dates.java": "class Dates {}", "data/files/assets/a.txt": "a" },
+  } as const;
+
+  it.each([
+    ["now", { isOld: false }],
+    ["in older versions", { isOld: true }],
+  ])("has the same files as a .swb, as it is written %s", (_, options) => {
+    const swb = openArchive(buildSwb(project));
+    const sh = openArchive(buildSh(project, options));
+    expect(sh.list()).toEqual(swb.list());
+    for (const { path } of swb.list()) expect(sh.bytes(path), path).toEqual(swb.bytes(path));
+  });
+
+  // An author can have a file such as `data/files/assets/data/view`.
+  it("is not confused with a project among the files of the author", () => {
+    const own = ["data/files/assets/data/view", "data/files/assets/project"];
+    const files = Object.fromEntries(own.map((path) => [path, bytes("own")]));
+    const sh = packSh({ project: bytes("{}"), "data/logic": bytes(LOGIC), ...files });
+    expect(pathsOf(sh)).toEqual([...own, "data/logic", "project"]);
+  });
+
   const INDEX = [
     { id: 1, name: "logic", type: "data" },
     { id: 2, name: "project", type: "project" },
@@ -298,11 +327,61 @@ describe("the numbered files of some older archives", () => {
     expect(files.text("data/logic")).toBe("@Real.java_var\n");
   });
 
-  it("can have the app icon in several sizes", () => {
-    const icons = [1, 2].map((id) => ({ id, name: "icon.png", type: "icons" }));
-    const index = JSON.stringify({ data: [...icons, { id: 3, name: "project", type: "project" }] });
-    const files = [{ name: "temp/index.json", content: index }, "temp/1", "temp/2", "temp/3"];
-    expect(pathsOf(archive(files))).toEqual(["project", "resources/icons/icon.png"]);
+  // The app icon can be in several folders, one for each size. The export has no folders for it.
+  it("gives a name to the first of several pictures, as Sketchub does", () => {
+    const sh = packSh({
+      project: bytes("{}"),
+      "resources/icons/icon.png": bytes("main"),
+      "resources/icons/mipmaps/mipmap-hdpi/ic_launcher.png": bytes("large"),
+      "resources/icons/mipmaps/mipmap-mdpi/ic_launcher.png": bytes("small"),
+      "resources/images/leaf.png": bytes("leaf"),
+      "resources/images/old/Leaf.png": bytes("old leaf"),
+    });
+    const files = openArchive(sh);
+    expect(pathsOf(sh)).toEqual([
+      "project",
+      "resources/icons/ic_launcher.png",
+      "resources/icons/icon.png",
+      "resources/images/leaf.png",
+    ]);
+    expect(files.text("resources/icons/ic_launcher.png")).toBe("large");
+    expect(files.text("resources/images/leaf.png")).toBe("leaf");
+  });
+
+  it("cannot have two files with the name of one that Sketchware reads", () => {
+    const twice = [1, 2].map((id) => ({ id, name: "logic", type: "data" }));
+    const index = { name: "temp/index.json", content: JSON.stringify({ data: twice }) };
+    expect(() => openArchive(archive([index, "temp/1", "temp/2"]))).toThrow(
+      expect.objectContaining({ code: "damaged" }),
+    );
+  });
+
+  // Sketchub packs what is in its folder, also when an earlier export did not come to its end.
+  it("does not show what an earlier export has left behind", () => {
+    const data = [
+      { id: "0", name: "file", type: "data" },
+      { id: "1", name: "logic", type: "data" },
+      { id: "2", name: "files", type: "dir" },
+      { id: "3", name: "leaf.png", type: "images" },
+      { id: "4", name: "leaf.png", type: "images" },
+    ];
+    const index = { name: "/temp/index.json", content: JSON.stringify({ data }) };
+    const old = ["/temp/0/manifest/app.txt", "/temp/2", "/temp/3/a.png", "/temp/5"];
+    expect(pathsOf(archive([index, "/temp/1", "/temp/4", ...old]))).toEqual([
+      "data/logic",
+      "resources/images/leaf.png",
+    ]);
+  });
+
+  it("calls a file that cannot be read by its name in the project", () => {
+    const data = [{ id: "1", name: "logic", type: "data" }];
+    const index = { name: "temp/index.json", content: JSON.stringify({ data }) };
+    const messageFor = (file: Partial<ZipFileDescription>) => () =>
+      openArchive(archive([index, { name: "temp/1", content: LOGIC, ...file }])).bytes(
+        "data/logic",
+      );
+    expect(messageFor({ listedSize: 1 })).toThrow("The file data/logic is damaged");
+    expect(messageFor({ hasPassword: true })).toThrow("The file data/logic is protected with a");
   });
 
   it("can have a list with entries that make no sense", () => {
@@ -330,8 +409,10 @@ describe("the numbered files of some older archives", () => {
   }, 2000);
 });
 
-describe("a .swb inside a zip", () => {
+describe("a project file inside a zip", () => {
   const swb = packSwb({ "data/logic": bytes(LOGIC) });
+  const sh = packSh({ "data/logic": bytes(LOGIC) });
+  const script = { name: "tools/build.sh", content: "#!/bin/sh\necho Hello\n" };
 
   it("opens", () => {
     expect(pathsOf(archive([{ name: "Diary.swb", content: swb }]))).toEqual(["data/logic"]);
@@ -340,16 +421,58 @@ describe("a .swb inside a zip", () => {
     ]);
   });
 
+  it("opens when it comes from Sketchub", () => {
+    expect(pathsOf(archive([{ name: "Diary.sh", content: sh }]))).toEqual(["data/logic"]);
+    expect(pathsOf(archive([{ name: "a/B.SH", content: sh }, script]))).toEqual(["data/logic"]);
+    expect(pathsOf(archive([{ name: "Diary.sh-zip", content: swb }]))).toEqual(["data/logic"]);
+  });
+
+  it("opens when there are other archives and shell scripts next to it", () => {
+    const pictures = { name: "pictures.zip", content: archive(["a.png"]) };
+    for (const [name, content] of [
+      ["Diary.swb", swb],
+      ["Diary.sh", sh],
+    ] as const) {
+      const files = [pictures, { name, content }, script];
+      expect(pathsOf(archive(files)), name).toEqual(["data/logic"]);
+    }
+    const locked = { ...script, hasPassword: true };
+    expect(pathsOf(archive([locked, { name: "Diary.swb", content: swb }]))).toEqual(["data/logic"]);
+  });
+
+  // A backup holds more than an export.
+  it("opens the .swb when there is also a .sh", () => {
+    const backup = packSwb({ "data/logic": bytes(LOGIC), "local_libs/a/classes.jar": bytes("a") });
+    const both = [
+      { name: "Diary.sh", content: sh },
+      { name: "Diary.swb", content: backup },
+    ];
+    expect(pathsOf(archive(both))).toEqual(["data/logic", "local_libs/a/classes.jar"]);
+  });
+
+  it("says when a password is in the way", () => {
+    for (const name of ["Diary.swb", "Diary.sh", "Diary.zip"]) {
+      const locked = archive([{ name, content: sh, hasPassword: true }]);
+      expect(() => openArchive(locked)).toThrow(`The file ${name} is protected with a password.`);
+    }
+  });
+
   it("does not open when there are several, or when it is deeper inside", () => {
     const nothing = expect.objectContaining({ code: "not-a-project" });
     const two = [
       { name: "a.swb", content: swb },
       { name: "b.swb", content: swb },
     ];
+    const twoExports = [
+      { name: "a.sh", content: sh },
+      { name: "b.sh", content: sh },
+    ];
     expect(() => openArchive(archive(two))).toThrow(nothing);
-    expect(() => openArchive(archive(two))).toThrow(
-      "This archive holds more than one project. Unpack it and open one of them.",
-    );
+    for (const files of [two, twoExports]) {
+      expect(() => openArchive(archive(files))).toThrow(
+        "This archive holds more than one project. Unpack it and open one of them.",
+      );
+    }
     const deeper = archive([{ name: "a.zip", content: archive([two[0]!]) }]);
     expect(() => openArchive(deeper)).toThrow(nothing);
   });
@@ -367,29 +490,35 @@ describe("a file that is not a project", () => {
 
   it("is explained", () => {
     expect(messageOf(bytes("Buy soil and a new pot. ".repeat(10)))).toBe(
-      "not-an-archive: This is not a Sketchware project. Open a .swb file from Sketchware Pro.",
+      "not-an-archive: This is not a Sketchware project. " +
+        "Open a .swb file from Sketchware Pro or a .sh file from Sketchub.",
     );
     expect(messageOf(new Uint8Array())).toBe(
       "not-an-archive: This file is empty. " +
-        "Download it again, or make a new backup in Sketchware Pro.",
+        "Download it again, or make a new backup of the project.",
     );
     expect(messageOf(bytes("\n<!DOCTYPE html><title>Notes</title>"))).toBe(
-      "not-an-archive: This is a web page, not a Sketchware project. Open the .swb file itself.",
+      "not-an-archive: This is a web page, not a Sketchware project. Open the project file itself.",
+    );
+    expect(messageOf(bytes("#!/bin/bash\necho Hello\n"))).toBe(
+      "not-an-archive: This is a shell script, not a Sketchware project. " +
+        "Only .sh files from Sketchub can be opened here.",
     );
     expect(
       messageOf(archive(["AndroidManifest.xml", "classes.dex", "res/a.xml", "res/A.xml"])),
     ).toBe(
       "not-a-project: This is an Android app (APK), not a Sketchware project. " +
-        "Open a .swb file from Sketchware Pro.",
+        "Open a .swb file from Sketchware Pro or a .sh file from Sketchub.",
     );
     const nothing =
       "not-a-project: There is no Sketchware project inside this file. " +
-      "Open a .swb file from Sketchware Pro.";
+      "Open a .swb file from Sketchware Pro or a .sh file from Sketchub.";
     expect(messageOf(archive(["holiday/beach.jpg", "data.txt"]))).toBe(nothing);
+    expect(messageOf(archive([{ name: "build.sh", content: "#!/bin/sh\n" }]))).toBe(nothing);
     expect(messageOf(archive([]))).toBe(nothing);
     expect(messageOf(buildSwb({}).subarray(0, 500))).toBe(
       "damaged: This file is damaged and cannot be opened. " +
-        "Download it again, or make a new backup in Sketchware Pro.",
+        "Download it again, or make a new backup of the project.",
     );
   });
 });

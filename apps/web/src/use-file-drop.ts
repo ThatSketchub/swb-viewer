@@ -51,7 +51,8 @@ export function useFileDrop(onFile: (file: File) => void, isActive: boolean): bo
   return isDragging;
 }
 
-/** The project among several files, or else the first of them. */
+/** The project among several files, or else the first of them. A .sh can also be a shell script. */
 function pickProject(files: readonly File[]): File | undefined {
-  return files.find((file) => file.name.toLowerCase().endsWith(".swb")) ?? files[0];
+  const withEnding = (ending: RegExp) => files.find((file) => ending.test(file.name));
+  return withEnding(/\.swb$/i) ?? withEnding(/\.sh(?:-zip)?$/i) ?? files[0];
 }

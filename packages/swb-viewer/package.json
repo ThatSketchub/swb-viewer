@@ -1,10 +1,11 @@
 {
   "name": "swb-viewer",
   "version": "0.1.0",
-  "description": "Open Sketchware project files (.swb) in the browser and show their screens, blocks and code.",
+  "description": "Open Sketchware project files (.swb and .sh) in the browser and show their screens, blocks and code.",
   "keywords": [
     "sketchware",
     "sketchware-pro",
+    "sketchub",
     "swb",
     "blocks",
     "android",

@@ -2,7 +2,8 @@
 
 swb-viewer opens a project file of
 [Sketchware Pro](https://github.com/Sketchware-Pro/Sketchware-Pro) in the browser. Sketchware Pro is
-an Android app for making apps out of blocks, and it saves a project as a `.swb` file.
+an Android app for making apps out of blocks, and it saves a project as a `.swb` file. The `.sh` files
+that Sketchub exports open as well.
 
 The website is at <https://thatsketchub.github.io/swb-viewer/>.
 
@@ -22,6 +23,19 @@ Everything happens in the browser. A file that you choose stays on your device.
 
 This repository has two parts: a [website](apps/web), and the [package](packages/swb-viewer) that the
 website is made with. You can use the package in a page of your own.
+
+## Files that it opens
+
+| File      | Where it comes from                                                                                                  |
+| --------- | -------------------------------------------------------------------------------------------------------------------- |
+| `.swb`    | The backup of a project in Sketchware Pro.                                                                           |
+| `.sh`     | The export of a project in the Sketchub app. It is a ZIP file and not a shell script, and it can also end in `.zip`. |
+| `.sh-zip` | A project from SH Recovery.                                                                                          |
+
+What is inside the file counts, and not its name. A ZIP file with one of these files in it opens too.
+
+An export from Sketchub holds less than a backup. The libraries that the author added are never in it,
+and the code of custom blocks is often missing.
 
 ## Open a project with a link
 
@@ -86,6 +100,10 @@ has, and how to read a project without showing it.
 
 The blocks, the code and the screens of real projects were compared with the app and with Android 14.
 
+**Files.** All of 4,556 real `.sh` files open. The names and the content of 123,948 files in them were
+compared with the rules by which the Sketchub app imports a project, and all are the same. The viewer
+leaves out 353 more copies of app icons, because another icon already has their name.
+
 **Blocks.** The places, heights and colors of 137,024 blocks are the same as in the app, and so are all
 widths but 66. In a browser, the width of a block also depends on how the browser measures letters. In
 Chrome, 99 of 100 blocks with Latin letters are exactly as wide as in the app, and nearly all the others
@@ -141,7 +159,7 @@ npm run dev
 | ------------------------------- | ----------------------------------------------------------------------------- |
 | `packages/swb-viewer/src/core`  | Everything that does not draw to a page: opening files, blocks, code, layout. |
 | `packages/swb-viewer/src/react` | The viewer.                                                                   |
-| `packages/swb-viewer/test`      | Helpers for the tests, such as a builder for `.swb` files.                    |
+| `packages/swb-viewer/test`      | Helpers for the tests, such as builders for `.swb` and `.sh` files.           |
 | `apps/web`                      | The website.                                                                  |
 | `apps/web/samples`              | The source of the sample project.                                             |
 | `scripts`                       | Programs for the build and for the sample project.                            |
@@ -153,7 +171,7 @@ after every change of the branch `main`.
 ## Report a mistake or send a change
 
 Open an issue in this repository. Say what you did, what you saw and what Sketchware Pro shows instead.
-Name your browser. A small `.swb` file that shows the mistake helps most. Issues are public, so only
+Name your browser. A small project file that shows the mistake helps most. Issues are public, so only
 attach a project that is yours, and take passwords and keys out of it first.
 
 To send a change, open a pull request. Run `npm run format`, `npm run lint`, `npm run typecheck`,

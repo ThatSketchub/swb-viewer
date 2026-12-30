@@ -72,7 +72,7 @@ describe("resolveLink", () => {
         expect.objectContaining({
           code: "bad-link",
           message:
-            "This link is not complete. A link starts with https:// and points to a .swb file.",
+            "This link is not complete. A link starts with https:// and points to a .swb or .sh file.",
         }),
       );
     }

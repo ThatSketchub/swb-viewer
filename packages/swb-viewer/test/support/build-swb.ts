@@ -1118,13 +1118,16 @@ export function encrypt(content: Uint8Array): Uint8Array {
 
 /** Encrypts the files that Sketchware Pro encrypts and puts everything into an archive. */
 export function packSwb(files: SwbFiles): Uint8Array {
-  return packArchive(
-    Object.fromEntries(
-      Object.entries(files).map(([path, content]) => [
-        path,
-        ENCRYPTED_FILES.has(path) ? encrypt(content) : content,
-      ]),
-    ),
+  return packArchive(encryptFiles(files));
+}
+
+/** The files as they are on a phone. */
+export function encryptFiles(files: SwbFiles): SwbFiles {
+  return Object.fromEntries(
+    Object.entries(files).map(([path, content]) => [
+      path,
+      ENCRYPTED_FILES.has(path) ? encrypt(content) : content,
+    ]),
   );
 }
 

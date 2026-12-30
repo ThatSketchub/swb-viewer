@@ -47,7 +47,7 @@ export function StartPage(props: StartPageProps) {
       )}
       <div className="start-script">
         <BlockFrame shape="header" color={COLORS.event}>
-          When you have a .swb file, open it here.
+          When you have a .swb or .sh file, open it here.
         </BlockFrame>
         {isDragging && (
           <BlockFrame shape="statement" color={COLORS.ghost} isGhost>
@@ -76,11 +76,16 @@ export function StartPage(props: StartPageProps) {
       </div>
       <p className="start-drop">You can also drop a file anywhere on this page.</p>
       <section className="start-help">
-        <h2>Where to find a .swb file</h2>
+        <h2>Where to find the file of a project</h2>
         <p>
           In Sketchware Pro, open the menu of a project, tap Backup project and then Back up. The
           app saves the .swb file in .sketchware/backups on your phone, in a folder with the name of
           the project.
+        </p>
+        <p>
+          In the Sketchub app, open Sketchware Projects in the menu, tap a project and then Export.
+          The app saves the file in Documents/Sketchware Projects/Exports, and its name ends in .sh
+          or .zip.
         </p>
       </section>
     </main>
@@ -129,7 +134,7 @@ function LinkField({ start, onLink }: { start: string; onLink(link: string): voi
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
-        placeholder="Paste a link to a .swb file"
+        placeholder="Link to a .swb or .sh file"
         value={link}
         onChange={(event) => setLink(event.target.value)}
       />

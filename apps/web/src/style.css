@@ -260,6 +260,10 @@ a {
   overflow-wrap: anywhere;
 }
 
+.start-help p + p {
+  margin-top: 12px;
+}
+
 .start-message {
   margin-bottom: 24px;
   border-left: 4px solid var(--accent);

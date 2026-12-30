@@ -24,7 +24,7 @@ export function resolveLink(link: string, base?: string): URL {
   } catch (cause) {
     throw new SwbError(
       "bad-link",
-      "This link is not complete. A link starts with https:// and points to a .swb file.",
+      "This link is not complete. A link starts with https:// and points to a .swb or .sh file.",
       { cause },
     );
   }
